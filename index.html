@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pay JmTeknik — InstaPay / GCash QR</title>
+  <style>
+    :root {
+      --bg: #0b192c;
+      --card: #13294b;
+      --primary: #007dfe;
+      --primary-hover: #0066d6;
+      --secondary: #243b5e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .container {
+      background: var(--card);
+      width: 100%;
+      max-width: 400px;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .qr-preview-box {
+      background: #ffffff;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .qr-preview-box img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: #ffffff;
+    }
+
+    .steps {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .steps strong {
+      color: var(--text);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--success);
+      color: #052e16;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="qr-preview-box">
+      <img id="qrCardImg" src="qr-card.jpg" alt="JmTeknik InstaPay QR Code" />
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" onclick="downloadQR()">
+        ⬇ Download QR Image
+      </button>
+      <a class="btn btn-secondary" href="gcash://" onclick="openGCash()">
+        ↗ Open GCash App
+      </a>
+    </div>
+
+    <div class="steps">
+      <strong>Paano magbayad:</strong><br />
+      1. Pindutin ang <strong>Download QR Image</strong> (o i-screenshot ang QR).<br />
+      2. Pindutin ang <strong>Open GCash App</strong>.<br />
+      3. Piliin ang <strong>QR</strong> &rarr; <strong>Upload QR</strong> at ilagay ang amount.
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Saved!</div>
+
+  <script>
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    async function downloadQR() {
+      const imgEl = document.getElementById("qrCardImg");
+      try {
+        const res = await fetch(imgEl.src);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "JmTeknik-InstaPay-QR.jpg";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("QR Image downloaded!");
+      } catch (err) {
+        const a = document.createElement("a");
+        a.href = imgEl.src;
+        a.download = "JmTeknik-InstaPay-QR.jpg";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast("Saving QR Image...");
+      }
+    }
+
+    function openGCash() {
+      setTimeout(() => {
+        showToast("Opening GCash...");
+      }, 300);
+    }
+  </script>
+</body>
+</html>
